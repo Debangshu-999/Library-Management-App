@@ -1,9 +1,7 @@
 package com.library.security;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -12,7 +10,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import java.io.IOException;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 // Runs once per request, before Spring Security's default filters.
 // If the request has a valid JWT in the Authorization header,
@@ -33,13 +34,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
+            @NonNull FilterChain filterChain) throws ServletException, IOException {
 
-        // Every JWT must arrive as:  Authorization: Bearer <token>
+        // Every JWT must arrive as: Authorization: Bearer <token>
         final String authHeader = request.getHeader("Authorization");
 
-        // No header or wrong format → skip filter, let SecurityConfig decide (likely 401)
+        // No header or wrong format → skip filter, let SecurityConfig decide (likely
+        // 401)
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -61,12 +62,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (jwtService.isTokenValid(jwt, userDetails)) {
 
                 // Create an authentication object with the user's roles
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,                        // no credentials needed (token already verified)
-                                userDetails.getAuthorities() // ROLE_ADMIN or ROLE_MEMBER
-                        );
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null, // no credentials needed (token already verified)
+                        userDetails.getAuthorities() // ROLE_ADMIN or ROLE_MEMBER
+                );
 
                 // Attach request metadata (IP, session) to the auth token
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
