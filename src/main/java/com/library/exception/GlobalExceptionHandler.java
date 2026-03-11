@@ -50,6 +50,27 @@ public class GlobalExceptionHandler {
                 .body(errorBody(500, e.getMessage()));
     }
 
+    // 401 - Invalid or expired token
+    @ExceptionHandler({InvalidTokenException.class, TokenExpiredException.class})
+    public ResponseEntity<Map<String, Object>> handleTokenExceptions(LibraryException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(errorBody(401, e.getMessage()));
+    }
+
+    // 401 - Wrong email or password
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidCredentials(InvalidCredentialsException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(errorBody(401, e.getMessage()));
+    }
+
+    // 409 - Email already registered
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<Map<String, Object>> handleUserAlreadyExists(UserAlreadyExistsException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(errorBody(409, e.getMessage()));
+    }
+
     // 500 - Unexpected errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGenericException(Exception e) {
