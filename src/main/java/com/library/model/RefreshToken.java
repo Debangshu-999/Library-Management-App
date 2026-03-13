@@ -29,9 +29,6 @@ public class RefreshToken {
     @Column(nullable = false)
     private Instant expiresAt;
 
-    @Column(nullable = false)
-    private boolean revoked = false;
-
     public RefreshToken(String token, User user, Instant expiresAt) {
         this.token = token;
         this.user = user;

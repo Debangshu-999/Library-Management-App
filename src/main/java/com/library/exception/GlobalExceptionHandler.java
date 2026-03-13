@@ -21,7 +21,8 @@ public class GlobalExceptionHandler {
 
     // 400 - Business rule violations
     @ExceptionHandler({MaxLoansExceededException.class, DuplicateLoanException.class,
-            BookUnavailableException.class, InvalidLoanOperationException.class})
+            BookUnavailableException.class, InvalidLoanOperationException.class,
+            OutstandingPenaltyException.class})
     public ResponseEntity<Map<String, Object>> handleBusinessRule(LibraryException e) {
         return ResponseEntity.badRequest()
                 .body(errorBody(400, e.getMessage()));

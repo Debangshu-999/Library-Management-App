@@ -53,8 +53,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/books/**").hasRole("ADMIN")
 
                 // ── MEMBER + LOAN ENDPOINTS ───────────────────────────────────────
-                // Full member and loan management is ADMIN only
                 .requestMatchers("/api/members/**").hasRole("ADMIN")
+                // Member can view their own penalties — must come before the broad ADMIN rule
+                .requestMatchers(HttpMethod.GET, "/api/loans/my-penalties").authenticated()
+                // Admin-only: clear a penalty
+                .requestMatchers(HttpMethod.PATCH, "/api/loans/*/clear-penalty").hasRole("ADMIN")
+                // All other loan management is ADMIN only
                 .requestMatchers("/api/loans/**").hasRole("ADMIN")
 
                 // Catch-all: any other request must be authenticated

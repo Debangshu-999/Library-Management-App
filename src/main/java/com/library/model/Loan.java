@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -31,13 +32,17 @@ public class Loan {
     private Member member;
 
     private LocalDate loanDate;
+    private LocalDate dueDate;
     private LocalDate returnDate;
     private boolean returned;
+    private BigDecimal penaltyAmount;      // null until returned overdue, then set once and fixed
+    private boolean penaltyPaid = false;   // admin sets to true to allow member to borrow again
 
     public Loan(Book book, Member member, LocalDate loanDate) {
         this.book = book;
         this.member = member;
         this.loanDate = loanDate;
+        this.dueDate = loanDate.plusDays(14);
         this.returned = false;
     }
 }

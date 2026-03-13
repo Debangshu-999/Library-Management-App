@@ -100,8 +100,8 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(InvalidCredentialsException::new);
 
-        // Revoke any previous refresh token before issuing a new one
-        refreshTokenRepository.revokeAllUserTokens(user);
+        // Delete any existing refresh token before issuing a new one
+        refreshTokenRepository.deleteAllByUser(user);
 
         return issueTokens(user);
     }
@@ -116,20 +116,16 @@ public class AuthServiceImpl implements AuthService {
         RefreshToken storedToken = refreshTokenRepository.findByToken(request.refreshToken())
                 .orElseThrow(InvalidTokenException::new);
 
-        if (storedToken.isRevoked()) {
-            throw new InvalidTokenException();
-        }
-
         if (storedToken.getExpiresAt().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(storedToken);
             throw new TokenExpiredException();
         }
 
-        // Revoke the used token (rotation — one-time use)
-        storedToken.setRevoked(true);
-        refreshTokenRepository.save(storedToken);
+        // Delete the used token (rotation — one-time use) then issue a fresh pair
+        User user = storedToken.getUser();
+        refreshTokenRepository.delete(storedToken);
 
-        // Issue brand new access + refresh tokens
-        return issueTokens(storedToken.getUser());
+        return issueTokens(user);
     }
 
     // ── LOGOUT ────────────────────────────────────────────────────────────────
@@ -142,8 +138,7 @@ public class AuthServiceImpl implements AuthService {
         RefreshToken storedToken = refreshTokenRepository.findByToken(request.refreshToken())
                 .orElseThrow(InvalidTokenException::new);
 
-        storedToken.setRevoked(true);
-        refreshTokenRepository.save(storedToken);
+        refreshTokenRepository.delete(storedToken);
     }
 
     // ── SHARED TOKEN ISSUANCE ─────────────────────────────────────────────────

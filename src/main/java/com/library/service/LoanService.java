@@ -7,4 +7,6 @@ public interface LoanService {
     List<Loan> findAll();
     Loan borrowBook(Long bookId, Long memberId);
     Loan returnBook(Long loanId);
+    Loan clearPenalty(Long loanId);
+    List<Loan> getMyPenalties(Long memberId);
 }
